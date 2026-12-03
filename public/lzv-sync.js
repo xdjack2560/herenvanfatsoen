@@ -13,9 +13,14 @@
     lzv.forEach(function (w) {
       var t = local.filter(function (m) { return !m.afgelast && !m.oefen && key(m) === key(w); })[0];
       if (!t) { t = { thuis: w.thuis, uit: w.uit }; local.push(t); }
-      if (w.datum) t.datum = w.datum;
-      if (w.uur) t.uur = w.uur;
-      if (w.zaal) t.zaal = w.zaal;
+      if (w.datum) {
+        t.datum = w.datum;
+        if (w.uur) t.uur = w.uur;
+        if (w.zaal) t.zaal = w.zaal;
+      } else if (!w.score && !t.score) {
+        // Geen datum meer op LZV = uitgesteld: datum, uur en zaal nog te bepalen.
+        t.datum = null; t.uur = ""; t.zaal = "";
+      }
       if (w.score && !t.score) t.score = w.score;
       if (w.spelers && w.spelers.length && !(t.spelers && t.spelers.length)) {
         t.spelers = w.spelers.map(function (s) {
