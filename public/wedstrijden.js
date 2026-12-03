@@ -39,7 +39,6 @@ window.WEDSTRIJDEN = [
   { datum: "2026-11-09", uur: "18:30", thuis: "De Groene Grasmaaiers", uit: "Heren Van Fatsoen", zaal: "Heilige Drievuldigheidscollege Leuven", afgelast: true },
   { datum: "2026-11-18", uur: "21:30", thuis: "Heren Van Fatsoen", uit: "Al Khebab II", zaal: "Heilige Drievuldigheidscollege Leuven" },
   { datum: "2026-11-26", uur: "19:30", thuis: "HouTemToe", uit: "Heren Van Fatsoen", zaal: "Heilige Drievuldigheidscollege Leuven" },
-  { datum: "2026-12-02", uur: "21:30", thuis: "Heren Van Fatsoen", uit: "FC Pintje", zaal: "Heilige Drievuldigheidscollege Leuven", oefen: true },
   { datum: "2026-12-03", uur: "18:30", thuis: "Cristal Palace", uit: "Heren Van Fatsoen", zaal: "Rijschool Leuven" },
   { datum: "2026-12-16", uur: "21:30", thuis: "Heren Van Fatsoen", uit: "Paralympiakos", zaal: "Heilige Drievuldigheidscollege Leuven" },
   { datum: "2027-02-10", uur: "22:00", thuis: "Paralympiakos", uit: "Heren Van Fatsoen", zaal: "Redingenhof Leuven" },
