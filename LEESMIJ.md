@@ -33,3 +33,11 @@ Log eerst in op `/#resultaten` met het beheerwachtwoord. Ga daarna naar Ballon T
 - Nieuwe versie bouwen: verhoog `versionCode` in `android/app/build.gradle`, zet `keystore.properties` + `hvf-release.jks`
   (de ondertekeningssleutel, NIET in git) in `android/`, en voer `gradle assembleRelease` uit. Zonder dezelfde sleutel
   kan een update niet over de bestaande app geïnstalleerd worden.
+
+## Bierduel (drankspel)
+- Het spel staat in `public/bierduel/index.html` (op de site: `/bierduel/`).
+- `bierduel-android/` is een aparte Android-app die hetzelfde spel offline toont. Bij elke build wordt
+  `public/bierduel/index.html` in de app gezet, met de lettertypes uit de app.
+- Bouwen: `local.properties` met `sdk.dir=...`, dan `gradle assembleRelease` in `bierduel-android/`.
+  Zonder `keystore.properties` wordt de APK met de debug-sleutel ondertekend; een volgende versie met een
+  andere sleutel kan dan pas na het verwijderen van de oude app geïnstalleerd worden.
