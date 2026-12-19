@@ -109,7 +109,9 @@ let S=fresh();
 const DEV=[
  {t:'tap',n:'Tikkenoorlog',d:'Leg de gsm plat tussen jullie in. Wie tikt in 5 seconden het vaakst op zijn eigen helft?'},
  {t:'reflex',n:'Snelle hand',d:'Leg de gsm plat tussen jullie in. Wacht tot je helft wit wordt en tik dan meteen. Te vroeg getikt is verloren.'},
- {t:'timer',n:'Stop op 5',d:'Om beurt: start de klok en stop hem op exact 5,00 seconden. Na 1 seconde verdwijnt de klok.'}
+ {t:'timer',goal:5,n:'Stop op 5',d:'Om beurt: start de klok en stop hem op exact 5,00 seconden. Na 1 seconde verdwijnt de klok.'},
+ {t:'timer',goal:12,n:'Stop op 12',d:'Om beurt: start de klok en stop hem op exact 12,00 seconden. Na 1 seconde verdwijnt de klok. De groep mag luid verkeerd aftellen om je te storen.'},
+ {t:'hold',n:'Vinger erop',d:'Leg de gsm plat tussen jullie in. Allebei een vinger op je eigen helft. De groep mag jullie afleiden, maar niet aanraken. Wie eerst loslaat, verliest.'}
 ];
 const IRL=[
  ['Steen, papier, schaar','Best of 3. De groep kijkt mee.'],
@@ -123,7 +125,33 @@ const IRL=[
  ['Alfabet achterstevoren','Om beurt, zo snel mogelijk van Z naar A. Wie het verst geraakt zonder fout, wint.'],
  ['Niet lachen','De groep probeert jullie te doen lachen. Wie het eerst lacht, verliest.'],
  ['Kop of munt','Gooi een muntje. Pure geluk, geen discussie.'],
- ['Landen','Om beurt een land noemen dat begint met de laatste letter van het vorige. Wie hapert, verliest.']
+ ['Landen','Om beurt een land noemen dat begint met de laatste letter van het vorige. Wie hapert, verliest.'],
+ ['Armworstelen','Elleboog op tafel, andere hand achter de rug. Eén ronde.'],
+ ['Push-ups','Wie het eerst 10 echte push-ups doet, wint. De groep telt mee en keurt af.'],
+ ['Planken','Allebei in plank. Wie het langst blijft liggen, wint.'],
+ ['Muurzitten','Rug tegen de muur, knieën in een hoek van 90 graden. Wie het langst blijft zitten, wint.'],
+ ['Hooghouden','Hou een opgerolde sok of bierviltje hoog met je voet. Elk één poging, wie het meest haalt, wint.'],
+ ['Viltje mikken','Gooi om beurt een bierviltje in een lege pint op 2 meter. Vijf pogingen, wie het meest raak gooit, wint.'],
+ ['Munt in glas','Kaats een muntje via de tafel in een leeg glas. Wie eerst raak kaatst, wint.'],
+ ['Viltjes van de elleboog','Leg een stapel viltjes op je elleboog, zwiep ze omhoog en vang ze. Wie het meeste vangt, wint.'],
+ ['Dansbattle','Elk 20 seconden dansen op een liedje dat de groep kiest. De groep stemt.'],
+ ['Imitatie','Doe je beste imitatie van iemand hier aan tafel. De groep stemt wie het beste was.'],
+ ['Tekenen','Teken in 20 seconden een fiets op een bierviltje. De groep stemt.'],
+ ['Schatten','De groep kiest iets om te schatten: hoeveel mensen hier zijn, hoe oud de barman is... Wie het dichtst zit, wint.'],
+ ['Raad het getal','Iemand uit de groep denkt aan een getal van 1 tot 100. Wie het dichtst zit, wint.'],
+ ['Geen ja, geen nee','De groep stelt snel vragen. Wie eerst "ja" of "nee" zegt, verliest.'],
+ ['Rijmen','Om beurt een woord dat rijmt op "bier". Wie hapert of herhaalt, verliest.'],
+ ['Woordketting','Om beurt een woord dat begint met de laatste letter van het vorige woord. Wie hapert, verliest.'],
+ ['Langste woord','De groep kiest een letter. Wie in 10 seconden het langste bestaande woord zegt, wint.'],
+ ['BV\'s','Om beurt een Bekende Vlaming noemen. Wie hapert of herhaalt, verliest.'],
+ ['Automerken','Om beurt een automerk noemen. Wie hapert of herhaalt, verliest.'],
+ ['Belgische gemeenten','Om beurt een Belgische gemeente noemen. Wie hapert of herhaalt, verliest.'],
+ ['Voetbalclubs','Om beurt een voetbalclub noemen, binnen- of buitenland. Wie hapert of herhaalt, verliest.'],
+ ['Cijferreeks','De groep zegt een reeks cijfers, elke ronde één langer. Wie de reeks eerst fout herhaalt, verliest.'],
+ ['Handjeklap','De een legt de handen op die van de ander en probeert weg te trekken voor er geklapt wordt. Drie keer van rol wisselen, meeste keren geraakt verliest.'],
+ ['Pokerface','Lees om beurt een zin voor die de groep verzint, zonder te lachen. Wie lacht, verliest.'],
+ ['Blind tellen','Ogen dicht en roep "nu" als je denkt dat er 30 seconden voorbij zijn. Iemand houdt de tijd bij, wie het dichtst zit, wint.'],
+ ['Stilte','Wie het langst helemaal stil blijft terwijl de groep jullie uitdaagt, wint.']
 ].map(([n,d])=>({t:'irl',n,d}));
 
 const P=()=>S.players;
@@ -138,7 +166,8 @@ function bettors(){const c=S.cur;return P().map((_,i)=>i).filter(i=>i!==c.a&&i!=
 function newRound(){
  const k=P().map((p,i)=>({i,k:duels(p)+Math.random()*.9})).sort((x,y)=>x.k-y.k).map(o=>o.i);
  const a=k[0],b=k.slice(1).find(j=>[a,j].sort().join('-')!==S.lastPair)??k[1];
- const g=Math.random()<.45?DEV[rnd(DEV.length)]:IRL[rnd(IRL.length)];
+ let g;do g=Math.random()<.35?DEV[rnd(DEV.length)]:IRL[rnd(IRL.length)];while(g.n===S.lastGame);
+ S.lastGame=g.n;
  S.round++;
  S.cur={a,b,g,odds:odds(a,b),bets:[],bi:0,pick:null,stake:Math.min(2,S.max)};
  S.phase='matchup';
@@ -305,36 +334,53 @@ function openArena(){
    [3,2,1].forEach((k,i)=>later(()=>{set(0,k);set(1,k)},i*800));
    later(()=>{D.state='go';set(0,0);set(1,0);mid.innerHTML='<span class="disp">TIKKEN!</span>';
     later(()=>{const[x,y]=D.n;if(x===y)again('Gelijk! '+x+' – '+y);else{const ws=y>x?1:0;finish(ws);set(0,x);set(1,y)}},5000)},2400);
+  }else if(c.g.t==='hold'){
+   D.state='arm';D.down=[0,0];D.ids={};set(0,'Vinger erop!');set(1,'Vinger erop!');
+   mid.innerHTML='<span class="disp">Allebei een vinger op je helft</span>';
   }else{
    D.state='wait';h.forEach(x=>x.classList.add('wait'));set(0,'Wacht…');set(1,'Wacht…');
    later(()=>{if(D.state!=='wait')return;D.state='go';h.forEach(x=>{x.classList.remove('wait');x.classList.add('now')});set(0,'TIK!');set(1,'TIK!')},1500+Math.random()*3500);
   }
  }
- D.tap=s=>{
+ let iv=0;D.stop=()=>{timers.forEach(clearTimeout);clearInterval(iv)};
+ D.tap=(s,id)=>{
+  if(c.g.t==='hold'){
+   if(D.state!=='arm')return;D.ids[id]=s;D.down[s]=1;set(s,'Houden…');
+   if(D.down[0]&&D.down[1]){D.state='go';const t0=Date.now();mid.innerHTML='<span class="disp" id="hclk">0 s</span>';
+    iv=setInterval(()=>{const e=arena.querySelector('#hclk');if(e)e.textContent=Math.floor((Date.now()-t0)/1000)+' s'},250)}
+   return;
+  }
   if(c.g.t==='tap'){if(D.state==='go'){D.n[s]++;set(s,D.n[s])}return}
   if(D.state==='wait'){D.stop();finish(1-s,'Te vroeg!')}
   else if(D.state==='go'){finish(s);set(s,'Eerst!')}
  };
+ D.up=id=>{
+  if(c.g.t!=='hold'||!D.ids||!(id in D.ids))return;const s=D.ids[id];delete D.ids[id];
+  if(D.state==='go'){clearInterval(iv);finish(1-s,'Losgelaten!')}
+  else if(D.state==='arm'){D.down[s]=0;set(s,'Vinger erop!')}
+ };
  arena.querySelector('#mbtn').onclick=start;
  arena.querySelector('#mcancel').onclick=closeArena;
 }
-arena.addEventListener('pointerdown',e=>{const h=e.target.closest('.half');if(!h||!D||!D.tap)return;e.preventDefault();D.tap(+h.dataset.s)});
+arena.addEventListener('pointerdown',e=>{const h=e.target.closest('.half');if(!h||!D||!D.tap)return;e.preventDefault();D.tap(+h.dataset.s,e.pointerId)});
+for(const x of['pointerup','pointercancel'])arena.addEventListener(x,e=>{if(D&&D.up)D.up(e.pointerId)});
 
 function timerGame(names){
+ const goal=S.cur.g.goal||5;
  arena.className='solo';
  const res=[null,null];let turn=0,t0=0,raf=0,running=false;
  D={stop(){cancelAnimationFrame(raf)}};
  const draw=()=>{
   if(turn>1){
-   const d=res.map(r=>Math.abs(r-5)),ws=d[1]<d[0]?1:0,tie=d[0]===d[1];
-   arena.innerHTML=`<div><div class="muted">Stop op 5</div>
+   const d=res.map(r=>Math.abs(r-goal)),ws=d[1]<d[0]?1:0,tie=d[0]===d[1];
+   arena.innerHTML=`<div><div class="muted">Stop op ${goal}</div>
    ${names.map((n,i)=>`<p style="font-size:20px"><b>${esc(n)}</b>: ${fmt(res[i].toFixed(2))} s <span class="muted">(${fmt(d[i].toFixed(2))} ernaast)</span></p>`).join('')}
    <div class="who" style="margin:14px 0">${tie?'Gelijk!':esc(names[ws])+' wint!'}</div>
    <button class="go" id="tok">${tie?'Opnieuw':'Verder'}</button></div>`;
    arena.querySelector('#tok').onclick=()=>{if(tie){res[0]=res[1]=null;turn=0;draw()}else settle(ws)};
    return;
   }
-  arena.innerHTML=`<div><div class="muted">Beurt ${turn+1} van 2</div><div class="who">${esc(names[turn])}</div>
+  arena.innerHTML=`<div><div class="muted">Beurt ${turn+1} van 2 · stop op ${goal},00 s</div><div class="who">${esc(names[turn])}</div>
   <div class="clock" id="clk">0,00</div><button class="go" id="tbtn">Start</button>
   <p><button class="ghost" id="tcan">Stop het duel</button></p></div>`;
   const clk=arena.querySelector('#clk'),btn=arena.querySelector('#tbtn');
