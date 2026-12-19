@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bierduel</title>
-<meta name="claude:search" content="Bierduel is een drankspel voor een groep op één gsm. Je vult de namen in, telkens nemen twee spelers het tegen elkaar op in een minigame of uitdaging en de rest gokt met slokken bier op de winnaar. Paars en limoengroen, in de stijl van een bokswedstrijd met wedkantoor. Lijkt op een party game of drinking game met weddenschappen.">
+<meta name="claude:search" content="Bierduel is een drankspel voor een groep op één gsm. Je vult de namen in, telkens nemen twee spelers het tegen elkaar op in een uitdaging in het echt en de rest gokt met slokken bier op de winnaar. Paars en limoengroen, in de stijl van een bokswedstrijd met wedkantoor. Lijkt op een party game of drinking game met weddenschappen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -71,22 +71,6 @@ th:first-child,td:first-child{text-align:left}
 th{color:var(--mute);font-size:13px;font-weight:600}
 td b{font-size:18px}
 .rank{color:var(--gold);font-weight:800;margin-right:6px}
-#arena{position:fixed;inset:0;z-index:10;background:var(--dark);display:grid;grid-template-rows:1fr auto 1fr;touch-action:none;user-select:none;-webkit-user-select:none}
-#arena[hidden]{display:none}
-.half{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--dark);text-align:center;padding:16px}
-.half.a{background:var(--lime)}.half.b{background:var(--gold)}
-.half.top{transform:rotate(180deg)}
-.half b{font:28px/1 Anton,Impact,sans-serif;transform:skew(-6deg)}
-.half .big{font:clamp(48px,16vw,96px)/1 Anton,Impact,sans-serif}
-.half.wait{background:#6b1b2e;color:#fff}
-.half.now{background:#fff;color:var(--dark)}
-.half.lose{filter:grayscale(1) brightness(.6)}
-.mid{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px;background:var(--dark);min-height:72px}
-.mid button{min-width:160px}
-.mid .disp{font-size:26px;color:#fff}
-.solo{grid-template-rows:1fr!important;place-items:center;text-align:center;padding:24px}
-.solo .clock{font:clamp(64px,22vw,120px)/1 Anton,Impact,sans-serif;color:var(--lime);margin:20px 0}
-.solo button{min-width:220px;min-height:72px;font-size:22px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:24px}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.85);opacity:0}}}
 </style>
@@ -94,11 +78,10 @@ td b{font-size:18px}
 <body>
 <header><p class="logo">BIER<span>DUEL</span></p><div id="hdr"></div></header>
 <main id="app"></main>
-<div id="arena" hidden></div>
 <script>
 {
 const $=s=>document.querySelector(s);
-const app=$('#app'),arena=$('#arena'),hdr=$('#hdr');
+const app=$('#app'),hdr=$('#hdr');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
 const fmt=x=>String(x).replace('.',',');
@@ -106,13 +89,6 @@ const sl=n=>n+(n===1?' slok':' slokken');
 const fresh=()=>({players:[],loser:3,max:5,round:0,phase:'setup',cur:null,lastPair:'',prev:'setup'});
 let S=fresh();
 
-const DEV=[
- {t:'tap',n:'Tikkenoorlog',d:'Leg de gsm plat tussen jullie in. Wie tikt in 5 seconden het vaakst op zijn eigen helft?'},
- {t:'reflex',n:'Snelle hand',d:'Leg de gsm plat tussen jullie in. Wacht tot je helft wit wordt en tik dan meteen. Te vroeg getikt is verloren.'},
- {t:'timer',goal:5,n:'Stop op 5',d:'Om beurt: start de klok en stop hem op exact 5,00 seconden. Na 1 seconde verdwijnt de klok.'},
- {t:'timer',goal:12,n:'Stop op 12',d:'Om beurt: start de klok en stop hem op exact 12,00 seconden. Na 1 seconde verdwijnt de klok. De groep mag luid verkeerd aftellen om je te storen.'},
- {t:'hold',n:'Vinger erop',d:'Leg de gsm plat tussen jullie in. Allebei een vinger op je eigen helft. De groep mag jullie afleiden, maar niet aanraken. Wie eerst loslaat, verliest.'}
-];
 const IRL=[
  ['Steen, papier, schaar','Best of 3. De groep kijkt mee.'],
  ['Duimworstelen','Eén ronde. Wie de duim van de ander 3 tellen vastpint, wint.'],
@@ -151,7 +127,82 @@ const IRL=[
  ['Handjeklap','De een legt de handen op die van de ander en probeert weg te trekken voor er geklapt wordt. Drie keer van rol wisselen, meeste keren geraakt verliest.'],
  ['Pokerface','Lees om beurt een zin voor die de groep verzint, zonder te lachen. Wie lacht, verliest.'],
  ['Blind tellen','Ogen dicht en roep "nu" als je denkt dat er 30 seconden voorbij zijn. Iemand houdt de tijd bij, wie het dichtst zit, wint.'],
- ['Stilte','Wie het langst helemaal stil blijft terwijl de groep jullie uitdaagt, wint.']
+ ['Stilte','Wie het langst helemaal stil blijft terwijl de groep jullie uitdaagt, wint.'],
+ ['Vingervoetbal','Maak met wijsvinger en pink een goal op tafel. Schiet om beurt een muntje met je vinger tussen de goal van de ander. Drie schoten elk.'],
+ ['Penalty\'s','Twee glazen zijn de goal, de tegenstander is keeper. Schiet een prop papier met je vinger. Drie penalty\'s elk.'],
+ ['Rugnummers','Om beurt een speler van de ploeg met zijn rugnummer noemen. Wie hapert of fout zegt, verliest.'],
+ ['FC De Kampioenen','Om beurt een personage of citaat uit FC De Kampioenen. Wie hapert of herhaalt, verliest.'],
+ ['Vlaamse series','Om beurt een Vlaamse tv-serie noemen. Wie hapert of herhaalt, verliest.'],
+ ['Frituur','Om beurt een snack of saus van de frituur noemen. Wie hapert of herhaalt, verliest.'],
+ ['Wielrenners','Om beurt een wielrenner noemen. Wie hapert of herhaalt, verliest.'],
+ ['Kaas','Om beurt een kaassoort noemen. Wie hapert of herhaalt, verliest.'],
+ ['Fruit en groenten','Om beurt een fruit- of groentesoort noemen. Wie hapert of herhaalt, verliest.'],
+ ['Dieren','Om beurt een dier noemen. Wie hapert of herhaalt, verliest.'],
+ ['Hoofdsteden','Om beurt een hoofdstad noemen. Wie hapert of een fout maakt, verliest.'],
+ ['Disney','Om beurt een Disneyfilm noemen. Wie hapert of herhaalt, verliest.'],
+ ['Vlaamse artiesten','Om beurt een Vlaamse zanger of groep noemen. Wie hapert of herhaalt, verliest.'],
+ ['Kledingmerken','Om beurt een kledingmerk noemen. Wie hapert of herhaalt, verliest.'],
+ ['Superhelden','Om beurt een superheld of schurk noemen. Wie hapert of herhaalt, verliest.'],
+ ['Sporten','Om beurt een sport noemen. Wie hapert of herhaalt, verliest.'],
+ ['Sterke drank','Om beurt een sterke drank of cocktail noemen. Wie hapert of herhaalt, verliest.'],
+ ['Voornamen','De groep kiest een letter. Om beurt een voornaam met die letter. Wie hapert of herhaalt, verliest.'],
+ ['Reclameslogans','Om beurt een bestaande reclameslogan. Wie hapert of herhaalt, verliest.'],
+ ['Excuses','Om beurt een excuus waarom je te laat bent op de training. Wie hapert of herhaalt, verliest.'],
+ ['Nog één pint','Om beurt een reden om nog één pint te drinken. Wie hapert of herhaalt, verliest.'],
+ ['Verzonnen scheldwoorden','Om beurt een zelf verzonnen scheldwoord, zonder vloeken. Wie hapert of herhaalt, verliest.'],
+ ['Complimenten','Om beurt een compliment aan je tegenstander. Wie hapert of herhaalt, verliest.'],
+ ['Bzz','Om beurt tellen. Bij elk getal met een 7 of in de tafel van 7 zeg je "bzz". Wie fout zegt, verliest.'],
+ ['Terugtellen','Om beurt van 100 terugtellen per 7: 100, 93, 86... Wie eerst fout zegt, verliest.'],
+ ['Hoofdrekenen','De groep geeft vijf sommen. Wie eerst het juiste antwoord roept, krijgt een punt. Meeste punten wint.'],
+ ['Quiz','De groep stelt elk drie vragen. Wie de meeste juist heeft, wint.'],
+ ['Verjaardagen','Wie kent de meeste verjaardagen van de mensen aan tafel? De groep controleert.'],
+ ['Achterstevoren spellen','De groep kiest een lang woord. Wie het eerst foutloos achterstevoren spelt, wint.'],
+ ['Allemaal dezelfde letter','Maak een zin waarin elk woord met dezelfde letter begint. Langste zin wint.'],
+ ['Liedje afmaken','De groep zingt het begin van een liedje. Wie het eerst juist verder zingt, krijgt een punt. Best of 3.'],
+ ['Neuriën','Neurie om beurt een liedje. Wie het eerst door de groep geraden wordt, wint.'],
+ ['Uitbeelden','De groep fluistert elk een woord. Beeld het uit zonder te praten. Wie het snelst geraden wordt, wint.'],
+ ['Tekenraden','De groep fluistert elk een woord. Teken het op een viltje. Wie het snelst geraden wordt, wint.'],
+ ['Blind tekenen','Teken met je ogen dicht een gezicht op een viltje. De groep stemt.'],
+ ['Verkeerde hand','Schrijf je naam met je verkeerde hand. De groep stemt wie het mooist schreef.'],
+ ['Leugenaar','Vertel elk een kort verhaal over jezelf, waar of gelogen. Raad elkaars verhaal. Wie juist raadt terwijl de ander fout zit, wint.'],
+ ['Toast','Geef een toast van 15 seconden op de groep. De groep stemt.'],
+ ['Dialect','Zeg dezelfde zin in het West-Vlaams, Antwerps en Limburgs. De groep stemt wie het best klinkt.'],
+ ['Catwalk','Loop als een topmodel over de catwalk door het café. De groep stemt.'],
+ ['Hoogste noot','Zing de hoogste noot die je kan. De groep stemt.'],
+ ['Beatbox','10 seconden beatboxen. De groep stemt.'],
+ ['Lelijkste gezicht','Trek je lelijkste gezicht. De groep stemt.'],
+ ['Raar talent','Toon elk een raar talent. De groep stemt.'],
+ ['Verboden woord','Praat 20 seconden over voetbal zonder het woord "bal" te zeggen. Wie het zegt of stilvalt, verliest.'],
+ ['Geen euh','Praat 30 seconden over een onderwerp dat de groep kiest, zonder "euh" te zeggen. Wie het zegt, verliest.'],
+ ['Verkoper','Verkoop een bierviltje aan de groep in 20 seconden. De groep stemt wie het best verkocht.'],
+ ['Simon zegt','Iemand uit de groep speelt Simon. Wie eerst een fout maakt, verliest.'],
+ ['Even of oneven','Tegelijk 1 tot 5 vingers tonen. De een is even, de ander oneven. Best of 5.'],
+ ['Batterij','Wie heeft de meeste procent batterij op zijn gsm? Pure geluk.'],
+ ['Speurtocht','De groep noemt iets dat in het café te vinden is. Wie het eerst terug is aan tafel, wint.'],
+ ['Raad de tijd','Zonder te kijken: hoe laat is het? Wie het dichtst zit, wint.'],
+ ['Raad de prijs','Wat kost een pint hier? Wie het dichtst zit, wint. De barman beslist.'],
+ ['Pint vasthouden','Arm gestrekt voor je, met een volle pint in de hand. Wie eerst zakt, verliest.'],
+ ['Niet morsen','Loop met een volle pint een rondje rond de tafel. Wie het minst morst, wint.'],
+ ['Lepel op de neus','Laat een lepel aan je neus hangen. Wie hem het langst laat hangen, wint.'],
+ ['Viltje op je hoofd','Leg een viltje op je hoofd en loop een rondje rond de tafel. Wie het laat vallen, verliest.'],
+ ['Viltjestoren','Leg om beurt een viltje rechtop of plat op de toren. Wie hem doet omvallen, verliest.'],
+ ['Tollen','Laat elk een muntje tollen op tafel. Wie het langst tolt, wint. Best of 3.'],
+ ['Viltje blazen','Blaas een viltje over de tafel naar de rand. Wie het dichtst bij de rand komt zonder eraf te vallen, wint.'],
+ ['Viltje vangen','De ene houdt een viltje vast en laat het zonder waarschuwing vallen, de andere vangt het tussen duim en wijsvinger. Vijf keer elk, meeste vangsten wint.'],
+ ['Zonder handen','Raap een viltje op van de tafel met je mond, zonder handen. Wie het eerst lukt, wint.'],
+ ['Rietje','Zuig een viltje omhoog met een rietje en leg het op je glas. Wie het eerst lukt, wint.'],
+ ['Rietjesmikado','Gooi een bos rietjes op tafel. Neem om beurt een rietje weg zonder dat er een ander beweegt. Wie een ander rietje laat bewegen, verliest.'],
+ ['Squats','Wie doet de meeste squats in 30 seconden? De groep telt.'],
+ ['Jumping jacks','Wie doet de meeste jumping jacks in 30 seconden? De groep telt.'],
+ ['Handduwen','Sta tegenover elkaar, voeten tegen elkaar, handpalmen tegen elkaar. Duw. Wie eerst een voet verzet, verliest.'],
+ ['Vingerhaken','Haak jullie middelvingers in elkaar en trek. Wie eerst lost, verliest.'],
+ ['Lenigheid','Benen gestrekt, voorover buigen. Wie het verst voorbij zijn tenen raakt, wint.'],
+ ['Fles op de hand','Balanceer een lege fles op je handpalm. Wie het langst houdt, wint.'],
+ ['IJsblokje','Hou een ijsblokje in je hand. Wie het langst vasthoudt, wint.'],
+ ['Veters','Wie het snelst zijn schoenveters losmaakt en weer vastknoopt, wint.'],
+ ['Halfvol','Ogen dicht, giet water in een glas tot je denkt dat het halfvol is. Wie het dichtst zit, wint.'],
+ ['Viltje werpen','Gooi een bierviltje zo ver mogelijk. Verste worp wint.'],
+ ['Handjes stapelen','Leg om beurt je handen op elkaar. Trek telkens de onderste hand naar boven, steeds sneller. Wie fout doet, verliest.']
 ].map(([n,d])=>({t:'irl',n,d}));
 
 const P=()=>S.players;
@@ -166,7 +217,7 @@ function bettors(){const c=S.cur;return P().map((_,i)=>i).filter(i=>i!==c.a&&i!=
 function newRound(){
  const k=P().map((p,i)=>({i,k:duels(p)+Math.random()*.9})).sort((x,y)=>x.k-y.k).map(o=>o.i);
  const a=k[0],b=k.slice(1).find(j=>[a,j].sort().join('-')!==S.lastPair)??k[1];
- let g;do g=Math.random()<.35?DEV[rnd(DEV.length)]:IRL[rnd(IRL.length)];while(g.n===S.lastGame);
+ let g;do g=IRL[rnd(IRL.length)];while(g.n===S.lastGame);
  S.lastGame=g.n;
  S.round++;
  S.cur={a,b,g,odds:odds(a,b),bets:[],bi:0,pick:null,stake:Math.min(2,S.max)};
@@ -219,13 +270,11 @@ const V={
  },
  duel(){
   const c=S.cur,A=P()[c.a],B=P()[c.b];
-  const irl=c.g.t==='irl';
   return `<span class="tag">LIVE · RONDE ${S.round}</span>
   <h1 style="margin:12px 0 4px">${esc(c.g.n)}</h1>
   <p class="lead">${esc(c.g.d)}</p>
   <div class="vs">${fcard(A,'fa',c.odds[0])}<div class="burst">VS</div>${fcard(B,'fb',c.odds[1])}</div>
-  ${irl?`<p class="muted">Klaar? Kies de winnaar.</p><div class="two"><button class="go" data-act="win" data-s="0">${esc(A.name)} wint</button><button class="go" style="background:var(--gold)" data-act="win" data-s="1">${esc(B.name)} wint</button></div>`
-   :`<button class="go" data-act="arena">Start het duel</button>`}
+  <p class="muted">Klaar? Kies de winnaar.</p><div class="two"><button class="go" data-act="win" data-s="0">${esc(A.name)} wint</button><button class="go" style="background:var(--gold)" data-act="win" data-s="1">${esc(B.name)} wint</button></div>
   ${slip()}`;
  },
  result(){
@@ -269,7 +318,7 @@ function settle(ws){
   else{ps[b.p].drunk+=b.stake;lines.push({p:b.p,n:b.stake,why:`gokte op ${ps[l].name}`})}
  });
  c.w=w;c.lines=lines;S.lastPair=[c.a,c.b].sort().join('-');S.phase='result';
- closeArena();render();scrollTo(0,0);
+ render();scrollTo(0,0);
 }
 
 let armed=false;
@@ -290,7 +339,6 @@ document.addEventListener('click',e=>{
    c.bets.push({p:bettors()[c.bi],s:c.pick,stake:c.stake});c.bi++;c.pick=null;
    if(c.bi>=bettors().length)S.phase='duel';break;
   case 'win':settle(+t.dataset.s);return;
-  case 'arena':openArena();return;
   case 'next':newRound();break;
   case 'scores':if(S.phase!=='scores'){S.prev=S.phase;S.phase='scores'}break;
   case 'back':S.phase=S.prev||'setup';break;
@@ -303,97 +351,6 @@ document.addEventListener('click',e=>{
  render();
  if(['start','next','skip','tobets','place','back','edit'].includes(a))scrollTo(0,0);
 });
-
-/* ---------- minigames op het toestel ---------- */
-let D=null;
-function closeArena(){if(D&&D.stop)D.stop();D=null;arena.hidden=true;arena.className='';arena.innerHTML=''}
-function openArena(){
- const c=S.cur,names=[P()[c.a].name,P()[c.b].name];
- arena.hidden=false;
- if(c.g.t==='timer')return timerGame(names);
- arena.innerHTML=`<div class="half top a" data-s="0"><b>${esc(names[0])}</b><span class="big">Klaar?</span></div>
- <div class="mid"><button class="go" id="mbtn">Start</button><button class="ghost" id="mcancel">Stop</button></div>
- <div class="half bot b" data-s="1"><b>${esc(names[1])}</b><span class="big">Klaar?</span></div>`;
- const h=[...arena.querySelectorAll('.half')],big=h.map(x=>x.querySelector('.big')),mid=arena.querySelector('.mid');
- const set=(i,t)=>{big[i].textContent=t};
- const timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
- D={state:'idle',stop(){timers.forEach(clearTimeout)}};
- const finish=(ws,msg)=>{
-  D.state='done';
-  h[ws].classList.remove('wait','now');h[1-ws].classList.remove('wait','now');h[1-ws].classList.add('lose');
-  if(msg)set(1-ws,msg);
-  mid.innerHTML=`<span class="disp">${esc(names[ws])} wint!</span><button class="go" id="mok">Verder</button>`;
-  arena.querySelector('#mok').onclick=()=>settle(ws);
- };
- const again=msg=>{D.state='idle';mid.innerHTML=`<span class="disp">${msg}</span><button class="go" id="mbtn">Opnieuw</button>`;arena.querySelector('#mbtn').onclick=start};
- function start(){
-  h.forEach(x=>x.classList.remove('lose','wait','now'));
-  mid.innerHTML='<span class="disp">Klaar…</span>';
-  if(c.g.t==='tap'){
-   D.n=[0,0];D.state='count';
-   [3,2,1].forEach((k,i)=>later(()=>{set(0,k);set(1,k)},i*800));
-   later(()=>{D.state='go';set(0,0);set(1,0);mid.innerHTML='<span class="disp">TIKKEN!</span>';
-    later(()=>{const[x,y]=D.n;if(x===y)again('Gelijk! '+x+' – '+y);else{const ws=y>x?1:0;finish(ws);set(0,x);set(1,y)}},5000)},2400);
-  }else if(c.g.t==='hold'){
-   D.state='arm';D.down=[0,0];D.ids={};set(0,'Vinger erop!');set(1,'Vinger erop!');
-   mid.innerHTML='<span class="disp">Allebei een vinger op je helft</span>';
-  }else{
-   D.state='wait';h.forEach(x=>x.classList.add('wait'));set(0,'Wacht…');set(1,'Wacht…');
-   later(()=>{if(D.state!=='wait')return;D.state='go';h.forEach(x=>{x.classList.remove('wait');x.classList.add('now')});set(0,'TIK!');set(1,'TIK!')},1500+Math.random()*3500);
-  }
- }
- let iv=0;D.stop=()=>{timers.forEach(clearTimeout);clearInterval(iv)};
- D.tap=(s,id)=>{
-  if(c.g.t==='hold'){
-   if(D.state!=='arm')return;D.ids[id]=s;D.down[s]=1;set(s,'Houden…');
-   if(D.down[0]&&D.down[1]){D.state='go';const t0=Date.now();mid.innerHTML='<span class="disp" id="hclk">0 s</span>';
-    iv=setInterval(()=>{const e=arena.querySelector('#hclk');if(e)e.textContent=Math.floor((Date.now()-t0)/1000)+' s'},250)}
-   return;
-  }
-  if(c.g.t==='tap'){if(D.state==='go'){D.n[s]++;set(s,D.n[s])}return}
-  if(D.state==='wait'){D.stop();finish(1-s,'Te vroeg!')}
-  else if(D.state==='go'){finish(s);set(s,'Eerst!')}
- };
- D.up=id=>{
-  if(c.g.t!=='hold'||!D.ids||!(id in D.ids))return;const s=D.ids[id];delete D.ids[id];
-  if(D.state==='go'){clearInterval(iv);finish(1-s,'Losgelaten!')}
-  else if(D.state==='arm'){D.down[s]=0;set(s,'Vinger erop!')}
- };
- arena.querySelector('#mbtn').onclick=start;
- arena.querySelector('#mcancel').onclick=closeArena;
-}
-arena.addEventListener('pointerdown',e=>{const h=e.target.closest('.half');if(!h||!D||!D.tap)return;e.preventDefault();D.tap(+h.dataset.s,e.pointerId)});
-for(const x of['pointerup','pointercancel'])arena.addEventListener(x,e=>{if(D&&D.up)D.up(e.pointerId)});
-
-function timerGame(names){
- const goal=S.cur.g.goal||5;
- arena.className='solo';
- const res=[null,null];let turn=0,t0=0,raf=0,running=false;
- D={stop(){cancelAnimationFrame(raf)}};
- const draw=()=>{
-  if(turn>1){
-   const d=res.map(r=>Math.abs(r-goal)),ws=d[1]<d[0]?1:0,tie=d[0]===d[1];
-   arena.innerHTML=`<div><div class="muted">Stop op ${goal}</div>
-   ${names.map((n,i)=>`<p style="font-size:20px"><b>${esc(n)}</b>: ${fmt(res[i].toFixed(2))} s <span class="muted">(${fmt(d[i].toFixed(2))} ernaast)</span></p>`).join('')}
-   <div class="who" style="margin:14px 0">${tie?'Gelijk!':esc(names[ws])+' wint!'}</div>
-   <button class="go" id="tok">${tie?'Opnieuw':'Verder'}</button></div>`;
-   arena.querySelector('#tok').onclick=()=>{if(tie){res[0]=res[1]=null;turn=0;draw()}else settle(ws)};
-   return;
-  }
-  arena.innerHTML=`<div><div class="muted">Beurt ${turn+1} van 2 · stop op ${goal},00 s</div><div class="who">${esc(names[turn])}</div>
-  <div class="clock" id="clk">0,00</div><button class="go" id="tbtn">Start</button>
-  <p><button class="ghost" id="tcan">Stop het duel</button></p></div>`;
-  const clk=arena.querySelector('#clk'),btn=arena.querySelector('#tbtn');
-  arena.querySelector('#tcan').onclick=closeArena;
-  btn.onclick=()=>{
-   if(!running){running=true;t0=performance.now();btn.textContent='Stop!';
-    const tick=()=>{const s=(performance.now()-t0)/1000;clk.textContent=s<1?fmt(s.toFixed(2)):'?,??';raf=requestAnimationFrame(tick)};tick();}
-   else{running=false;cancelAnimationFrame(raf);const s=(performance.now()-t0)/1000;res[turn]=s;clk.textContent=fmt(s.toFixed(2));btn.textContent='Volgende';
-    btn.onclick=()=>{turn++;draw()}}
-  };
- };
- draw();
-}
 
 function boot(d){
  if(d&&Array.isArray(d.players))S={...fresh(),...d};
