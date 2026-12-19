@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+keystore.properties
+# wordt bij elke build gekopieerd uit public/bierduel/
+app/src/main/assets/index.html

@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+// Ondertekening (optioneel): keystore.properties (niet in git!) met storeFile, storePassword, keyAlias, keyPassword.
+def ksFile = rootProject.file("keystore.properties")
+def ks = new Properties()
+if (ksFile.exists()) ks.load(new FileInputStream(ksFile))
+
+android {
+    namespace 'be.herenvanfatsoen.bierduel'
+    compileSdk 34
+    defaultConfig {
+        applicationId "be.herenvanfatsoen.bierduel"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile rootProject.file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Het spel zelf staat op één plek: public/bierduel/index.html. Bij elke build wordt het in de app gezet,
+// met de lettertypes uit de app in plaats van Google Fonts (zodat het ook zonder internet werkt).
+def spel = rootProject.file("../public/bierduel/index.html")
+tasks.register('kopieerSpel') {
+    inputs.file spel
+    def doel = file("src/main/assets/index.html")
+    outputs.file doel
+    doLast {
+        def html = spel.getText('UTF-8')
+        html = html.replaceAll(/<link rel="preconnect"[^>]*>\s*/, '')
+        html = html.replaceAll(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="fonts/fonts.css">')
+        doel.setText(html, 'UTF-8')
+    }
+}
+preBuild.dependsOn kopieerSpel
