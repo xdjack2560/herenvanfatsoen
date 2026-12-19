@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bierduel</title>
+<meta name="claude:search" content="Bierduel is een drankspel voor een groep op één gsm. Je vult de namen in, telkens nemen twee spelers het tegen elkaar op in een minigame of uitdaging en de rest gokt met slokken bier op de winnaar. Paars en limoengroen, in de stijl van een bokswedstrijd met wedkantoor. Lijkt op een party game of drinking game met weddenschappen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d0736;--panel:#331061;--panel2:#46188a;--ink:#fff;--mute:#cbb6ef;--lime:#b8f53a;--gold:#ffc53d;--red:#ff4d6d;--dark:#14052a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:var(--panel2);font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.go{background:var(--lime);color:var(--dark);font-size:18px;width:100%;min-height:56px;text-transform:none}
+.ghost{background:transparent;border:2px solid var(--panel2);color:var(--mute)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;max-width:600px;margin:auto}
+.logo{font:32px/1 Anton,Impact,sans-serif;letter-spacing:.5px;transform:skew(-8deg);color:var(--lime);margin:0}
+.logo span{color:var(--gold)}
+main{max-width:600px;margin:auto;padding:0 16px 40px}
+h1,h2,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;transform:skew(-6deg)}
+h1{font-size:clamp(40px,11vw,52px)}
+h2{font-size:32px}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;transform:skew(-6deg)}
+.lead{color:var(--mute);margin:10px 0 18px}
+.card{background:var(--panel);border-radius:20px;padding:16px;margin:14px 0}
+.hero svg{display:block;width:100%;height:auto;max-height:38vh;margin:6px 0 4px}
+form.add{display:flex;gap:8px}
+input[type=text]{flex:1;font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--panel2);background:var(--dark)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}
+.chip button{min-height:36px;min-width:36px;padding:0;border-radius:999px;background:var(--dark)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.step{display:flex;align-items:center;gap:6px}
+.step button{min-width:44px;padding:0}
+.step b{min-width:2ch;text-align:center;font-size:20px}
+.muted{color:var(--mute);font-size:14px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:16px 0}
+.fighter{border-radius:20px;padding:16px 12px;text-align:center;color:var(--dark)}
+.fa{background:var(--lime)}.fb{background:var(--gold)}
+.fighter .nm{font:30px/1.05 Anton,Impact,sans-serif;transform:skew(-6deg);overflow-wrap:anywhere}
+.fighter .od{font-weight:800;font-size:20px;margin-top:6px}
+.fighter .rec{font-size:13px;font-weight:600;opacity:.75}
+.burst{font:28px/1 Anton,Impact,sans-serif;color:var(--red);transform:skew(-6deg)}
+.pickbtn{display:block;width:100%;text-align:left;border:3px solid transparent;padding:14px;margin:8px 0;color:var(--dark)}
+.pickbtn.on{border-color:#fff;box-shadow:0 0 0 3px var(--red)}
+.pickbtn .od{float:right}
+.stakes{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.stakes button{flex:1 0 44px;font-size:18px}
+.stakes .on{background:var(--gold);color:var(--dark)}
+.slip{background:#fff;color:var(--dark);border-radius:18px;padding:14px 16px;transform:rotate(-1deg)}
+.slip h3{margin:0 0 6px;font:22px/1 Anton,Impact,sans-serif;transform:skew(-6deg)}
+.slip .ln{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #b9a6d6;padding:6px 0;font-weight:600}
+.slip .ln:first-of-type{border-top:0}
+.who{font:clamp(36px,10vw,48px)/1.05 Anton,Impact,sans-serif;color:var(--gold);transform:skew(-6deg);overflow-wrap:anywhere}
+.res{list-style:none;padding:0;margin:0}
+.res li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--panel2)}
+.res li:first-child{border-top:0}
+.res .n{font:26px/1 Anton,Impact,sans-serif;white-space:nowrap}
+.drink .n{color:var(--gold)}.give .n{color:var(--lime)}
+.btns{display:grid;gap:10px;margin-top:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--panel2)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-size:13px;font-weight:600}
+td b{font-size:18px}
+.rank{color:var(--gold);font-weight:800;margin-right:6px}
+#arena{position:fixed;inset:0;z-index:10;background:var(--dark);display:grid;grid-template-rows:1fr auto 1fr;touch-action:none;user-select:none;-webkit-user-select:none}
+#arena[hidden]{display:none}
+.half{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--dark);text-align:center;padding:16px}
+.half.a{background:var(--lime)}.half.b{background:var(--gold)}
+.half.top{transform:rotate(180deg)}
+.half b{font:28px/1 Anton,Impact,sans-serif;transform:skew(-6deg)}
+.half .big{font:clamp(48px,16vw,96px)/1 Anton,Impact,sans-serif}
+.half.wait{background:#6b1b2e;color:#fff}
+.half.now{background:#fff;color:var(--dark)}
+.half.lose{filter:grayscale(1) brightness(.6)}
+.mid{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px;background:var(--dark);min-height:72px}
+.mid button{min-width:160px}
+.mid .disp{font-size:26px;color:#fff}
+.solo{grid-template-rows:1fr!important;place-items:center;text-align:center;padding:24px}
+.solo .clock{font:clamp(64px,22vw,120px)/1 Anton,Impact,sans-serif;color:var(--lime);margin:20px 0}
+.solo button{min-width:220px;min-height:72px;font-size:22px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:24px}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.85);opacity:0}}}
+</style>
+</head>
+<body>
+<header><p class="logo">BIER<span>DUEL</span></p><div id="hdr"></div></header>
+<main id="app"></main>
+<div id="arena" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),arena=$('#arena'),hdr=$('#hdr');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const fmt=x=>String(x).replace('.',',');
+const sl=n=>n+(n===1?' slok':' slokken');
+const fresh=()=>({players:[],loser:3,max:5,round:0,phase:'setup',cur:null,lastPair:'',prev:'setup'});
+let S=fresh();
+
+const DEV=[
+ {t:'tap',n:'Tikkenoorlog',d:'Leg de gsm plat tussen jullie in. Wie tikt in 5 seconden het vaakst op zijn eigen helft?'},
+ {t:'reflex',n:'Snelle hand',d:'Leg de gsm plat tussen jullie in. Wacht tot je helft wit wordt en tik dan meteen. Te vroeg getikt is verloren.'},
+ {t:'timer',n:'Stop op 5',d:'Om beurt: start de klok en stop hem op exact 5,00 seconden. Na 1 seconde verdwijnt de klok.'}
+];
+const IRL=[
+ ['Steen, papier, schaar','Best of 3. De groep kijkt mee.'],
+ ['Duimworstelen','Eén ronde. Wie de duim van de ander 3 tellen vastpint, wint.'],
+ ['Staarwedstrijd','Ogen open, recht in elkaars ogen. Wie eerst knippert of lacht, verliest.'],
+ ['Biermerken','Om beurt een biermerk noemen. Wie hapert of herhaalt, verliest.'],
+ ['Voetballers','Om beurt een voetballer van de Rode Duivels noemen. Wie hapert of herhaalt, verliest.'],
+ ['Bierviltje flippen','Leg een viltje op de rand van de tafel, flip het en vang het. Wie eerst 3 keer vangt, wint.'],
+ ['Op één been','Ogen dicht, op één been. Wie het langst blijft staan, wint.'],
+ ['Tongbreker','Zeg 3 keer snel: "De kat krabt de krollen van de trap." De groep beslist wie het beste deed.'],
+ ['Alfabet achterstevoren','Om beurt, zo snel mogelijk van Z naar A. Wie het verst geraakt zonder fout, wint.'],
+ ['Niet lachen','De groep probeert jullie te doen lachen. Wie het eerst lacht, verliest.'],
+ ['Kop of munt','Gooi een muntje. Pure geluk, geen discussie.'],
+ ['Landen','Om beurt een land noemen dat begint met de laatste letter van het vorige. Wie hapert, verliest.']
+].map(([n,d])=>({t:'irl',n,d}));
+
+const P=()=>S.players;
+const duels=p=>p.wins+p.losses;
+function save(){try{localStorage.setItem('bierduel',JSON.stringify(S))}catch(e){}}
+function odds(a,b){
+ const r=p=>(p.wins+1)/(duels(p)+2),ra=r(P()[a]),rb=r(P()[b]),pa=ra/(ra+rb);
+ const f=p=>Math.min(6,Math.max(1.2,Math.round(.95/p*10)/10));
+ return [f(pa),f(1-pa)];
+}
+function bettors(){const c=S.cur;return P().map((_,i)=>i).filter(i=>i!==c.a&&i!==c.b)}
+function newRound(){
+ const k=P().map((p,i)=>({i,k:duels(p)+Math.random()*.9})).sort((x,y)=>x.k-y.k).map(o=>o.i);
+ const a=k[0],b=k.slice(1).find(j=>[a,j].sort().join('-')!==S.lastPair)??k[1];
+ const g=Math.random()<.45?DEV[rnd(DEV.length)]:IRL[rnd(IRL.length)];
+ S.round++;
+ S.cur={a,b,g,odds:odds(a,b),bets:[],bi:0,pick:null,stake:Math.min(2,S.max)};
+ S.phase='matchup';
+}
+
+const svgHero=`<svg viewBox="0 0 400 230" role="img" aria-label="Twee pinten die tegen elkaar klinken">
+<g transform="rotate(-14 120 140)"><rect x="70" y="70" width="100" height="140" rx="10" fill="#b8f53a"/><rect x="80" y="100" width="80" height="100" rx="6" fill="#ffc53d"/><circle cx="100" cy="140" r="6" fill="#fff6" /><circle cx="130" cy="170" r="4" fill="#fff6"/><circle cx="118" cy="120" r="3" fill="#fff6"/><path d="M66 80 q10-32 34-22 q14-24 38-8 q24-10 34 16 q6 12-6 18 H70 q-10-0-4-4z" fill="#fff"/><path d="M170 105 h14 a22 22 0 0 1 0 64 h-14" fill="none" stroke="#b8f53a" stroke-width="12"/></g>
+<g transform="rotate(14 280 140)"><rect x="230" y="70" width="100" height="140" rx="10" fill="#ffc53d"/><rect x="240" y="100" width="80" height="100" rx="6" fill="#f29a1f"/><circle cx="300" cy="140" r="6" fill="#fff6"/><circle cx="268" cy="168" r="4" fill="#fff6"/><circle cx="285" cy="118" r="3" fill="#fff6"/><path d="M226 80 q10-32 34-22 q14-24 38-8 q24-10 34 16 q6 12-6 18 H230 q-10 0-4-4z" fill="#fff"/><path d="M230 105 h-14 a22 22 0 0 0 0 64 h14" fill="none" stroke="#ffc53d" stroke-width="12"/></g>
+<polygon points="200,42 212,70 242,62 222,86 246,104 214,106 216,136 200,112 184,136 186,106 154,104 178,86 158,62 188,70" fill="#ff4d6d"/>
+<text x="200" y="98" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="#fff">VS</text>
+<g fill="#fff" opacity=".9"><circle cx="40" cy="40" r="3"/><circle cx="360" cy="30" r="2"/><circle cx="380" cy="120" r="3"/><circle cx="24" cy="150" r="2"/></g></svg>`;
+
+const V={
+ setup(){
+  const ps=P(),n=ps.length;
+  return `<section class="hero"><span class="tag">VRIJDAGAVOND · DE TOOG IS OPEN</span>
+  <h1 style="margin-top:10px">Twee drinken.<br>De rest gokt.</h1>
+  ${svgHero}
+  <p class="lead">Telkens nemen twee vrienden het tegen elkaar op. Iedereen anders zet slokken in op de winnaar.</p></section>
+  <div class="card"><form class="add" id="addf"><input type="text" id="nm" placeholder="Naam van een speler" maxlength="16" autocomplete="off" aria-label="Naam van een speler"><button type="submit">Voeg toe</button></form>
+  <div class="chips">${ps.map((p,i)=>`<span class="chip">${esc(p.name)}<button data-act="del" data-i="${i}" aria-label="Verwijder ${esc(p.name)}">✕</button></span>`).join('')||'<span class="muted">Nog niemand. Minstens 3 spelers nodig.</span>'}</div></div>
+  <div class="card"><div class="row"><div><b>Verliezer drinkt</b><div class="muted">slokken per verloren duel</div></div><div class="step"><button data-act="lo" data-d="-1" aria-label="Minder">−</button><b>${S.loser}</b><button data-act="lo" data-d="1" aria-label="Meer">+</button></div></div>
+  <div class="row"><div><b>Maximale inzet</b><div class="muted">slokken per gok</div></div><div class="step"><button data-act="mx" data-d="-1" aria-label="Minder">−</button><b>${S.max}</b><button data-act="mx" data-d="1" aria-label="Meer">+</button></div></div></div>
+  <button class="go" data-act="start" ${n<3?'disabled':''}>${S.round?'Verder spelen':'Start het toernooi'}${n<3?` (nog ${3-n})`:''}</button>
+  ${S.round?'<div class="btns"><button class="ghost" data-act="reset">Nieuw spel, alles op nul</button></div>':''}
+  <p class="note">Gok fout? Drinken. Goed gegokt? Uitdelen. Drink met mate, water telt ook als slok.</p>`;
+ },
+ matchup(){
+  const c=S.cur,A=P()[c.a],B=P()[c.b];
+  return `<span class="tag">RONDE ${S.round}</span>
+  <div class="vs pop">${fcard(A,'fa',c.odds[0])}<div class="burst">VS</div>${fcard(B,'fb',c.odds[1])}</div>
+  <div class="card"><div class="muted">Het duel</div><h2>${esc(c.g.n)}</h2><p style="margin:8px 0 0">${esc(c.g.d)}</p></div>
+  <button class="go" data-act="tobets">Het wedkantoor opent</button>
+  <div class="btns"><button class="ghost" data-act="skip">Ander duel</button></div>`;
+ },
+ bets(){
+  const c=S.cur,bs=bettors(),me=P()[bs[c.bi]],A=P()[c.a],B=P()[c.b];
+  const win=c.pick===null?null:Math.round(c.stake*c.odds[c.pick]);
+  return `<span class="tag">INZETTEN ${c.bi+1}/${bs.length}</span>
+  <p class="muted" style="margin:14px 0 2px">Geef de gsm aan</p><div class="who">${esc(me.name)}</div>
+  <div class="card"><b>Wie wint ${esc(c.g.n)}?</b>
+  <button class="pickbtn fa ${c.pick===0?'on':''}" data-act="pick" data-s="0"><span class="od">×${fmt(c.odds[0])}</span>${esc(A.name)}</button>
+  <button class="pickbtn fb ${c.pick===1?'on':''}" data-act="pick" data-s="1"><span class="od">×${fmt(c.odds[1])}</span>${esc(B.name)}</button>
+  <b style="display:block;margin-top:12px">Hoeveel slokken zet je in?</b>
+  <div class="stakes">${Array.from({length:S.max},(_,i)=>i+1).map(n=>`<button class="${n===c.stake?'on':''}" data-act="stake" data-n="${n}">${n}</button>`).join('')}</div>
+  <p class="muted" style="margin:6px 0 0">${win===null?'Kies eerst een vechter.':`Wint ${esc(c.pick?B.name:A.name)}: jij deelt <b>${sl(win)}</b> uit. Anders drink jij <b>${sl(c.stake)}</b>.`}</p></div>
+  <button class="go" data-act="place" ${c.pick===null?'disabled':''}>Bet plaatsen</button>
+  ${slip()}`;
+ },
+ duel(){
+  const c=S.cur,A=P()[c.a],B=P()[c.b];
+  const irl=c.g.t==='irl';
+  return `<span class="tag">LIVE · RONDE ${S.round}</span>
+  <h1 style="margin:12px 0 4px">${esc(c.g.n)}</h1>
+  <p class="lead">${esc(c.g.d)}</p>
+  <div class="vs">${fcard(A,'fa',c.odds[0])}<div class="burst">VS</div>${fcard(B,'fb',c.odds[1])}</div>
+  ${irl?`<p class="muted">Klaar? Kies de winnaar.</p><div class="two"><button class="go" data-act="win" data-s="0">${esc(A.name)} wint</button><button class="go" style="background:var(--gold)" data-act="win" data-s="1">${esc(B.name)} wint</button></div>`
+   :`<button class="go" data-act="arena">Start het duel</button>`}
+  ${slip()}`;
+ },
+ result(){
+  const c=S.cur,W=P()[c.w];
+  return `<span class="tag">UITSLAG RONDE ${S.round}</span>
+  <p class="muted" style="margin:14px 0 2px">Winnaar van ${esc(c.g.n)}</p><div class="who pop">${esc(W.name)}</div>
+  <div class="card"><ul class="res">${c.lines.map(l=>`<li class="${l.give?'give':'drink'}"><div><b>${esc(P()[l.p].name)}</b> ${l.give?'deelt uit':'drinkt'}<div class="muted">${esc(l.why)}</div></div><span class="n">${l.n}</span></li>`).join('')}</ul></div>
+  <p class="muted">Wie uitdeelt, kiest zelf wie drinkt. Mag verdeeld worden over meerdere mensen.</p>
+  <button class="go" data-act="next">Volgend duel</button>
+  <div class="btns"><button class="ghost" data-act="scores">Klassement</button></div>`;
+ },
+ scores(){
+  const rows=P().map((p,i)=>({...p,i})).sort((x,y)=>y.drunk-x.drunk||y.given-x.given);
+  return `<h1 style="margin-top:6px">Klassement</h1><p class="lead">Na ${S.round} ${S.round===1?'ronde':'rondes'}. Bovenaan: wie het meest gedronken heeft.</p>
+  <div class="card"><table><thead><tr><th>Speler</th><th>Gedronken</th><th>Uitgedeeld</th><th>W–V</th></tr></thead><tbody>
+  ${rows.map((p,r)=>`<tr><td><span class="rank">${r+1}</span>${esc(p.name)}</td><td><b>${p.drunk}</b></td><td>${p.given}</td><td>${p.wins}–${p.losses}</td></tr>`).join('')}
+  </tbody></table><p class="muted" style="margin:10px 0 0">Uitgedeelde slokken staan niet bij wie ze moest drinken.</p></div>
+  <button class="go" data-act="back">Terug naar het spel</button>
+  <div class="btns"><button class="ghost" data-act="edit">Spelers aanpassen</button></div>`;
+ }
+};
+function fcard(p,cls,o){return `<div class="fighter ${cls}"><div class="nm">${esc(p.name)}</div><div class="od">×${fmt(o)}</div><div class="rec">${p.wins}–${p.losses}</div></div>`}
+function slip(){
+ const c=S.cur;if(!c.bets.length)return '';
+ return `<div class="slip" style="margin-top:22px"><h3>BET SLIP #${String(S.round).padStart(3,'0')}</h3>${c.bets.map(b=>`<div class="ln"><span>${esc(P()[b.p].name)} → ${esc(P()[b.s?c.b:c.a].name)}</span><span>${b.stake} × ${fmt(c.odds[b.s])}</span></div>`).join('')}</div>`;
+}
+
+function render(){
+ app.innerHTML=V[S.phase]();
+ hdr.innerHTML=S.phase!=='setup'&&S.phase!=='scores'?'<button class="ghost" data-act="scores">Stand</button>':'';
+ save();
+ const f=$('#addf');if(f)f.addEventListener('submit',e=>{e.preventDefault();const i=$('#nm'),v=i.value.trim();if(v&&!P().some(p=>p.name.toLowerCase()===v.toLowerCase())){P().push({name:v,drunk:0,given:0,wins:0,losses:0});render();$('#nm').focus()}else i.select()});
+}
+
+function settle(ws){
+ const c=S.cur,w=ws?c.b:c.a,l=ws?c.a:c.b,ps=P();
+ ps[w].wins++;ps[l].losses++;ps[l].drunk+=S.loser;
+ const lines=[{p:l,n:S.loser,why:'verloor het duel'}];
+ c.bets.forEach(b=>{
+  if(b.s===ws){const n=Math.round(b.stake*c.odds[b.s]);ps[b.p].given+=n;lines.push({p:b.p,n,give:1,why:`goed gegokt: ${b.stake} × ${fmt(c.odds[b.s])}`})}
+  else{ps[b.p].drunk+=b.stake;lines.push({p:b.p,n:b.stake,why:`gokte op ${ps[l].name}`})}
+ });
+ c.w=w;c.lines=lines;S.lastPair=[c.a,c.b].sort().join('-');S.phase='result';
+ closeArena();render();scrollTo(0,0);
+}
+
+let armed=false;
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');if(!t)return;
+ const a=t.dataset.act,c=S.cur;
+ if(a!=='reset'&&armed){armed=false}
+ switch(a){
+  case 'del':P().splice(+t.dataset.i,1);S.cur=null;if(S.round)S.lastPair='';break;
+  case 'lo':S.loser=Math.min(10,Math.max(1,S.loser+ +t.dataset.d));break;
+  case 'mx':S.max=Math.min(10,Math.max(1,S.max+ +t.dataset.d));break;
+  case 'start':newRound();break;
+  case 'skip':S.round--;newRound();break;
+  case 'tobets':S.phase=bettors().length?'bets':'duel';break;
+  case 'pick':c.pick=+t.dataset.s;break;
+  case 'stake':c.stake=+t.dataset.n;break;
+  case 'place':
+   c.bets.push({p:bettors()[c.bi],s:c.pick,stake:c.stake});c.bi++;c.pick=null;
+   if(c.bi>=bettors().length)S.phase='duel';break;
+  case 'win':settle(+t.dataset.s);return;
+  case 'arena':openArena();return;
+  case 'next':newRound();break;
+  case 'scores':if(S.phase!=='scores'){S.prev=S.phase;S.phase='scores'}break;
+  case 'back':S.phase=S.prev||'setup';break;
+  case 'edit':S.phase='setup';break;
+  case 'reset':
+   if(!armed){armed=true;t.textContent='Zeker? Tik nog eens';return}
+   armed=false;S={...fresh(),players:P().map(p=>({...p,drunk:0,given:0,wins:0,losses:0})),loser:S.loser,max:S.max};break;
+  default:return;
+ }
+ render();
+ if(['start','next','skip','tobets','place','back','edit'].includes(a))scrollTo(0,0);
+});
+
+/* ---------- minigames op het toestel ---------- */
+let D=null;
+function closeArena(){if(D&&D.stop)D.stop();D=null;arena.hidden=true;arena.className='';arena.innerHTML=''}
+function openArena(){
+ const c=S.cur,names=[P()[c.a].name,P()[c.b].name];
+ arena.hidden=false;
+ if(c.g.t==='timer')return timerGame(names);
+ arena.innerHTML=`<div class="half top a" data-s="0"><b>${esc(names[0])}</b><span class="big">Klaar?</span></div>
+ <div class="mid"><button class="go" id="mbtn">Start</button><button class="ghost" id="mcancel">Stop</button></div>
+ <div class="half bot b" data-s="1"><b>${esc(names[1])}</b><span class="big">Klaar?</span></div>`;
+ const h=[...arena.querySelectorAll('.half')],big=h.map(x=>x.querySelector('.big')),mid=arena.querySelector('.mid');
+ const set=(i,t)=>{big[i].textContent=t};
+ const timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+ D={state:'idle',stop(){timers.forEach(clearTimeout)}};
+ const finish=(ws,msg)=>{
+  D.state='done';
+  h[ws].classList.remove('wait','now');h[1-ws].classList.remove('wait','now');h[1-ws].classList.add('lose');
+  if(msg)set(1-ws,msg);
+  mid.innerHTML=`<span class="disp">${esc(names[ws])} wint!</span><button class="go" id="mok">Verder</button>`;
+  arena.querySelector('#mok').onclick=()=>settle(ws);
+ };
+ const again=msg=>{D.state='idle';mid.innerHTML=`<span class="disp">${msg}</span><button class="go" id="mbtn">Opnieuw</button>`;arena.querySelector('#mbtn').onclick=start};
+ function start(){
+  h.forEach(x=>x.classList.remove('lose','wait','now'));
+  mid.innerHTML='<span class="disp">Klaar…</span>';
+  if(c.g.t==='tap'){
+   D.n=[0,0];D.state='count';
+   [3,2,1].forEach((k,i)=>later(()=>{set(0,k);set(1,k)},i*800));
+   later(()=>{D.state='go';set(0,0);set(1,0);mid.innerHTML='<span class="disp">TIKKEN!</span>';
+    later(()=>{const[x,y]=D.n;if(x===y)again('Gelijk! '+x+' – '+y);else{const ws=y>x?1:0;finish(ws);set(0,x);set(1,y)}},5000)},2400);
+  }else{
+   D.state='wait';h.forEach(x=>x.classList.add('wait'));set(0,'Wacht…');set(1,'Wacht…');
+   later(()=>{if(D.state!=='wait')return;D.state='go';h.forEach(x=>{x.classList.remove('wait');x.classList.add('now')});set(0,'TIK!');set(1,'TIK!')},1500+Math.random()*3500);
+  }
+ }
+ D.tap=s=>{
+  if(c.g.t==='tap'){if(D.state==='go'){D.n[s]++;set(s,D.n[s])}return}
+  if(D.state==='wait'){D.stop();finish(1-s,'Te vroeg!')}
+  else if(D.state==='go'){finish(s);set(s,'Eerst!')}
+ };
+ arena.querySelector('#mbtn').onclick=start;
+ arena.querySelector('#mcancel').onclick=closeArena;
+}
+arena.addEventListener('pointerdown',e=>{const h=e.target.closest('.half');if(!h||!D||!D.tap)return;e.preventDefault();D.tap(+h.dataset.s)});
+
+function timerGame(names){
+ arena.className='solo';
+ const res=[null,null];let turn=0,t0=0,raf=0,running=false;
+ D={stop(){cancelAnimationFrame(raf)}};
+ const draw=()=>{
+  if(turn>1){
+   const d=res.map(r=>Math.abs(r-5)),ws=d[1]<d[0]?1:0,tie=d[0]===d[1];
+   arena.innerHTML=`<div><div class="muted">Stop op 5</div>
+   ${names.map((n,i)=>`<p style="font-size:20px"><b>${esc(n)}</b>: ${fmt(res[i].toFixed(2))} s <span class="muted">(${fmt(d[i].toFixed(2))} ernaast)</span></p>`).join('')}
+   <div class="who" style="margin:14px 0">${tie?'Gelijk!':esc(names[ws])+' wint!'}</div>
+   <button class="go" id="tok">${tie?'Opnieuw':'Verder'}</button></div>`;
+   arena.querySelector('#tok').onclick=()=>{if(tie){res[0]=res[1]=null;turn=0;draw()}else settle(ws)};
+   return;
+  }
+  arena.innerHTML=`<div><div class="muted">Beurt ${turn+1} van 2</div><div class="who">${esc(names[turn])}</div>
+  <div class="clock" id="clk">0,00</div><button class="go" id="tbtn">Start</button>
+  <p><button class="ghost" id="tcan">Stop het duel</button></p></div>`;
+  const clk=arena.querySelector('#clk'),btn=arena.querySelector('#tbtn');
+  arena.querySelector('#tcan').onclick=closeArena;
+  btn.onclick=()=>{
+   if(!running){running=true;t0=performance.now();btn.textContent='Stop!';
+    const tick=()=>{const s=(performance.now()-t0)/1000;clk.textContent=s<1?fmt(s.toFixed(2)):'?,??';raf=requestAnimationFrame(tick)};tick();}
+   else{running=false;cancelAnimationFrame(raf);const s=(performance.now()-t0)/1000;res[turn]=s;clk.textContent=fmt(s.toFixed(2));btn.textContent='Volgende';
+    btn.onclick=()=>{turn++;draw()}}
+  };
+ };
+ draw();
+}
+
+function boot(d){
+ if(d&&Array.isArray(d.players))S={...fresh(),...d};
+ else{try{const s=JSON.parse(localStorage.getItem('bierduel'));if(s&&Array.isArray(s.players))S={...fresh(),...s}}catch(e){}}
+ if(!S.cur&&S.phase!=='setup')S.phase='setup';
+ render();
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
